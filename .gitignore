@@ -1,0 +1,25 @@
+@"
+# Java / Maven
+target/
+*.jar
+*.war
+*.ear
+.mvn/
+
+# Node / Vite Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# IDEs & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Environment & Logs
+.env
+*.log
+"@ | Out-File -FilePath .gitignore -Encoding utf8

@@ -1,0 +1,12 @@
+package com.bulkbasket.order.model;
+
+public enum WindowStatus {
+    WINDOW_OPEN,
+    AGGREGATED_PENDING_VENDOR,
+    NEGOTIATING,
+    ADMIN_INTERVENTION_REQUIRED,
+    PRICE_LOCKED,
+    OUT_FOR_DELIVERY,
+    DELIVERED_PENDING_PAYMENT,
+    COMPLETED
+}
