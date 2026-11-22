@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatStatusLabel } from '../utils/formatters';
 import {
   Clock,
   Layers,
@@ -12,11 +13,11 @@ import {
 
 const STEPS = [
   { key: 'WINDOW_OPEN', label: '1. Window Open', icon: Clock, desc: 'Baskets Active' },
-  { key: 'AGGREGATED_PENDING_VENDOR', label: '2. Aggregated', icon: Layers, desc: 'Manifest Ready' },
+  { key: 'AGGREGATED_PENDING_VENDOR', label: '2. Awaiting Quote', icon: Layers, desc: 'Manifest Ready' },
   { key: 'NEGOTIATING', label: '3. Negotiating', icon: Scale, desc: '3 Attempts' },
   { key: 'PRICE_LOCKED', label: '4. Price Locked', icon: CheckCircle2, desc: 'Binding Final Price' },
   { key: 'OUT_FOR_DELIVERY', label: '5. Out for Delivery', icon: Truck, desc: 'Dispatched' },
-  { key: 'DELIVERED_PENDING_PAYMENT', label: '6. Delivered', icon: CreditCard, desc: 'Pending Payment' },
+  { key: 'DELIVERED_PENDING_PAYMENT', label: '6. Delivered', icon: CreditCard, desc: 'Payment Pending' },
   { key: 'COMPLETED', label: '7. Completed', icon: CheckCheck, desc: 'All Invoices Paid' },
 ];
 
@@ -29,20 +30,6 @@ export const LifecycleStepper = ({ currentStatus }) => {
 
   const currentIndex = getStepIndex(currentStatus);
   const isEscalated = currentStatus === 'ADMIN_INTERVENTION_REQUIRED';
-
-  const formatStatus = (status) => {
-    switch (status) {
-      case 'WINDOW_OPEN': return 'Window Open';
-      case 'AGGREGATED_PENDING_VENDOR': return 'Aggregated • Pending Quote';
-      case 'NEGOTIATING': return 'Negotiating With Vendor';
-      case 'PRICE_LOCKED': return 'Price Locked';
-      case 'OUT_FOR_DELIVERY': return 'Out For Delivery';
-      case 'DELIVERED_PENDING_PAYMENT': return 'Delivered • Pending Payment';
-      case 'COMPLETED': return 'Completed';
-      case 'ADMIN_INTERVENTION_REQUIRED': return 'Admin Intervention Required';
-      default: return status;
-    }
-  };
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
@@ -58,7 +45,7 @@ export const LifecycleStepper = ({ currentStatus }) => {
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                 : 'bg-brand-50 text-brand-700 border border-brand-200'
             }`}>
-              {formatStatus(currentStatus)}
+              {formatStatusLabel(currentStatus)}
             </span>
           </h3>
         </div>

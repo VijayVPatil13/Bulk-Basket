@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { formatINR, formatStatusLabel } from '../utils/formatters';
 import {
   Plus,
   Layers,
@@ -34,25 +35,6 @@ export const AdminDashboard = ({ selectedWindow, onWindowRefresh }) => {
   const [finalizing, setFinalizing] = useState(false);
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
-
-  const formatINR = (val) => {
-    const num = typeof val === 'number' ? val : parseFloat(val) || 0;
-    return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
-  const formatStatus = (st) => {
-    switch (st) {
-      case 'WINDOW_OPEN': return 'Window Open';
-      case 'AGGREGATED_PENDING_VENDOR': return 'Aggregated • Pending Quote';
-      case 'NEGOTIATING': return 'Negotiating With Vendor';
-      case 'PRICE_LOCKED': return 'Price Locked';
-      case 'OUT_FOR_DELIVERY': return 'Out For Delivery';
-      case 'DELIVERED_PENDING_PAYMENT': return 'Delivered • Pending Payment';
-      case 'COMPLETED': return 'Completed';
-      case 'ADMIN_INTERVENTION_REQUIRED': return 'Admin Intervention Required';
-      default: return st || 'Pending';
-    }
-  };
 
   const loadWindowData = async () => {
     if (!selectedWindow?.id) return;
@@ -352,7 +334,7 @@ export const AdminDashboard = ({ selectedWindow, onWindowRefresh }) => {
               </h3>
             </div>
             <span className="text-xs font-bold px-3 py-1 bg-slate-100 text-slate-700 rounded-full">
-              Status: {formatStatus(negotiation.status)}
+              Status: {formatStatusLabel(negotiation.status)}
             </span>
           </div>
 
@@ -457,7 +439,7 @@ export const AdminDashboard = ({ selectedWindow, onWindowRefresh }) => {
             </div>
             <div className="text-right">
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-                Delivery: {delivery?.status === 'OUT_FOR_DELIVERY' ? 'Out for Delivery' : delivery?.status === 'DELIVERED_PENDING_PAYMENT' ? 'Delivered' : (delivery?.status || formatStatus(selectedWindow?.status))}
+                Delivery: {formatStatusLabel(delivery?.status || selectedWindow?.status)}
               </span>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { formatINR, formatStatusLabel } from '../utils/formatters';
 import {
   ShoppingBag,
   Plus,
@@ -70,25 +71,6 @@ export const ResidentDashboard = ({ selectedWindow, onWindowRefresh, onBasketCha
   const [paying, setPaying] = useState(false);
   const [paidReceipt, setPaidReceipt] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
-
-  const formatINR = (val) => {
-    const num = typeof val === 'number' ? val : parseFloat(val) || 0;
-    return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
-  const formatStatus = (st) => {
-    switch (st) {
-      case 'WINDOW_OPEN': return 'Window Open';
-      case 'AGGREGATED_PENDING_VENDOR': return 'Aggregated • Pending Quote';
-      case 'NEGOTIATING': return 'Negotiating With Vendor';
-      case 'PRICE_LOCKED': return 'Price Locked';
-      case 'OUT_FOR_DELIVERY': return 'Out For Delivery';
-      case 'DELIVERED_PENDING_PAYMENT': return 'Delivered • Pending Payment';
-      case 'COMPLETED': return 'Completed';
-      case 'ADMIN_INTERVENTION_REQUIRED': return 'Admin Escalation';
-      default: return st || 'Active';
-    }
-  };
 
   // Reset basket state immediately whenever the logged-in resident or selected window changes
   useEffect(() => {
@@ -204,7 +186,7 @@ export const ResidentDashboard = ({ selectedWindow, onWindowRefresh, onBasketCha
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-xs text-white">
-                {formatStatus(selectedWindow?.status) || 'NO ACTIVE WINDOW'}
+                {formatStatusLabel(selectedWindow?.status) || 'No Active Window'}
               </span>
               <span className="text-xs text-brand-100 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> Closes: {selectedWindow?.endTime ? new Date(selectedWindow.endTime).toLocaleString() : 'N/A'}
@@ -246,7 +228,7 @@ export const ResidentDashboard = ({ selectedWindow, onWindowRefresh, onBasketCha
                   Wholesale Price Locked
                 </span>
                 <span className="text-xs text-slate-500 font-semibold">
-                  Status: {currentInvoice.status}
+                  Status: {formatStatusLabel(currentInvoice.status)}
                 </span>
               </div>
               <h3 className="text-lg font-extrabold text-slate-900">Your Prorated Final Share</h3>
@@ -301,7 +283,7 @@ export const ResidentDashboard = ({ selectedWindow, onWindowRefresh, onBasketCha
             <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
               <Truck className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                Your order is currently being fulfilled by the vendor. You will be able to settle your bill once the bulk delivery arrives at your building!
+                Your order is currently with the vendor ({formatStatusLabel(selectedWindow?.status)}). You will be able to settle your bill once the bulk delivery arrives at your building!
               </span>
             </div>
           )}

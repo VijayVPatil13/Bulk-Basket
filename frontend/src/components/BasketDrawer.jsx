@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatINR, formatStatusLabel } from '../utils/formatters';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react';
 
 export const BasketDrawer = ({
@@ -11,11 +12,6 @@ export const BasketDrawer = ({
   if (!isOpen) return null;
 
   const isWindowOpen = windowStatus === 'WINDOW_OPEN';
-
-  const formatINR = (val) => {
-    const num = typeof val === 'number' ? val : parseFloat(val) || 0;
-    return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -52,7 +48,7 @@ export const BasketDrawer = ({
           }`}>
             {isWindowOpen
               ? 'Window is OPEN: You can add and edit items freely.'
-              : 'Basket is locked for wholesale aggregation.'}
+              : `Basket is locked for wholesale aggregation (${formatStatusLabel(windowStatus)}).`}
           </div>
 
           {/* Items List */}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { formatINR, formatStatusLabel } from '../utils/formatters';
 import {
   Store,
   Layers,
@@ -32,11 +33,6 @@ export const VendorDashboard = ({ selectedWindow, onWindowRefresh }) => {
 
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
-  const formatINR = (val) => {
-    const num = typeof val === 'number' ? val : parseFloat(val) || 0;
-    return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
 
   const loadData = async () => {
     if (!selectedWindow?.id) return;
@@ -141,20 +137,6 @@ export const VendorDashboard = ({ selectedWindow, onWindowRefresh }) => {
   const communityOfferPrice = negotiation?.vendorTargetStartPrice || manifest?.vendorTargetStartPrice || (baselineTotal * 0.70);
   const maxPayablePrice = negotiation?.maxAcceptablePrice || manifest?.maxAcceptablePrice || (baselineTotal * 0.90);
 
-  const formatWindowStatus = (st) => {
-    switch (st) {
-      case 'WINDOW_OPEN': return 'Window Open';
-      case 'AGGREGATED_PENDING_VENDOR': return 'Aggregated • Pending Quote';
-      case 'NEGOTIATING': return 'Negotiation in Progress';
-      case 'PRICE_LOCKED': return 'Price Locked';
-      case 'OUT_FOR_DELIVERY': return 'Out For Delivery';
-      case 'DELIVERED_PENDING_PAYMENT': return 'Delivered • Pending Payment';
-      case 'COMPLETED': return 'Completed';
-      case 'ADMIN_INTERVENTION_REQUIRED': return 'Admin Escalation';
-      default: return st || 'Pending';
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -165,7 +147,7 @@ export const VendorDashboard = ({ selectedWindow, onWindowRefresh }) => {
             {selectedWindow?.title || 'Community Wholesale Manifest'}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Window ID #{selectedWindow?.id} • Window Status: <span className="font-bold text-slate-800">{formatWindowStatus(status)}</span>
+            Window ID #{selectedWindow?.id} • Window Status: <span className="font-bold text-slate-800">{formatStatusLabel(status)}</span>
           </p>
         </div>
 
@@ -335,7 +317,7 @@ export const VendorDashboard = ({ selectedWindow, onWindowRefresh }) => {
                   <ShieldCheck className="w-3.5 h-3.5" /> Final Agreed Price: {formatINR(selectedWindow?.finalPrice)}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">
-                  Delivery: {delivery?.status === 'OUT_FOR_DELIVERY' ? 'Out for Delivery' : delivery?.status === 'DELIVERED_PENDING_PAYMENT' ? 'Delivered' : (delivery?.status || formatWindowStatus(status))}
+                  Delivery: {formatStatusLabel(delivery?.status || status)}
                 </span>
               </div>
               <h3 className="text-lg font-extrabold text-slate-900">

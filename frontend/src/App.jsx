@@ -6,6 +6,7 @@ import { LifecycleStepper } from './components/LifecycleStepper';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ResidentDashboard } from './components/ResidentDashboard';
 import { VendorDashboard } from './components/VendorDashboard';
+import { formatStatusLabel } from './utils/formatters';
 import {
   ShoppingBag,
   RefreshCw,
@@ -545,7 +546,7 @@ export default function App() {
                     >
                       {windows.map((w) => (
                         <option key={w.id} value={w.id}>
-                          #{w.id} - {w.title} ({w.status})
+                          #{w.id} - {w.title} ({formatStatusLabel(w.status)})
                         </option>
                       ))}
                     </select>
