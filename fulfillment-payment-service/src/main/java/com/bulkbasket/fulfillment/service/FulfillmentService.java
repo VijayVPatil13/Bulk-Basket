@@ -35,6 +35,11 @@ public class FulfillmentService {
     }
 
     @Transactional
+    public DeliveryResponse generateInvoicesForWindow(Long windowId) {
+        return generateInvoices(windowId);
+    }
+
+    @Transactional
     public DeliveryResponse generateInvoices(Long windowId) {
         log.info("Generating prorated invoices for windowId={}", windowId);
 

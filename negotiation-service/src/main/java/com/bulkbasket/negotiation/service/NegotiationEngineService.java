@@ -1,8 +1,8 @@
 package com.bulkbasket.negotiation.service;
 
-import com.bulkbasket.negotiation.client.FulfillmentClient;
 import com.bulkbasket.negotiation.client.OrderServiceClient;
 import com.bulkbasket.negotiation.dto.NegotiationDto.*;
+import com.bulkbasket.negotiation.event.PriceLockedEvent;
 import com.bulkbasket.negotiation.lock.RedisDistributedLock;
 import com.bulkbasket.negotiation.model.NegotiationRoundAudit;
 import com.bulkbasket.negotiation.model.NegotiationSession;
@@ -12,6 +12,7 @@ import com.bulkbasket.negotiation.repository.NegotiationRoundAuditRepository;
 import com.bulkbasket.negotiation.repository.NegotiationSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,18 +30,18 @@ public class NegotiationEngineService {
     private final NegotiationRoundAuditRepository auditRepository;
     private final RedisDistributedLock distributedLock;
     private final OrderServiceClient orderServiceClient;
-    private final FulfillmentClient fulfillmentClient;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public NegotiationEngineService(NegotiationSessionRepository sessionRepository,
                                   NegotiationRoundAuditRepository auditRepository,
                                   RedisDistributedLock distributedLock,
                                   OrderServiceClient orderServiceClient,
-                                  FulfillmentClient fulfillmentClient) {
+                                  KafkaTemplate<String, Object> kafkaTemplate) {
         this.sessionRepository = sessionRepository;
         this.auditRepository = auditRepository;
         this.distributedLock = distributedLock;
         this.orderServiceClient = orderServiceClient;
-        this.fulfillmentClient = fulfillmentClient;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Transactional
@@ -113,7 +114,7 @@ public class NegotiationEngineService {
                 );
                 auditRepository.save(matchAudit);
 
-                notifyPriceLocked(windowId, pVendor);
+                notifyPriceLocked(windowId, pVendor, pBase);
                 return mapToResponse(session);
             }
 
@@ -179,7 +180,7 @@ public class NegotiationEngineService {
                 session.setUpdatedAt(LocalDateTime.now());
                 session = sessionRepository.save(session);
 
-                notifyPriceLocked(windowId, finalPrice);
+                notifyPriceLocked(windowId, finalPrice, session.getBaselineGrandTotal());
                 return mapToResponse(session);
 
             } else if ("REJECT".equals(action)) {
@@ -274,7 +275,7 @@ public class NegotiationEngineService {
             );
             auditRepository.save(adminAudit);
 
-            notifyPriceLocked(windowId, finalPrice);
+            notifyPriceLocked(windowId, finalPrice, session.getBaselineGrandTotal());
             return mapToResponse(session);
 
         } finally {
@@ -282,8 +283,8 @@ public class NegotiationEngineService {
         }
     }
 
-    private void notifyPriceLocked(Long windowId, Double finalPrice) {
-        log.info("Notifying order-service and fulfillment-payment-service of PRICE_LOCKED for windowId={}, finalPrice={}", windowId, finalPrice);
+    private void notifyPriceLocked(Long windowId, Double finalPrice, Double baselineTotal) {
+        log.info("Notifying order-service and publishing PriceLockedEvent for windowId={}, finalPrice={}, baselineTotal={}", windowId, finalPrice, baselineTotal);
 
         // 1. Synchronously update order-service window to PRICE_LOCKED and set finalPrice
         boolean orderUpdated = false;
@@ -310,28 +311,13 @@ public class NegotiationEngineService {
             }
         }
 
-        // 2. Synchronously trigger invoice generation in fulfillment-payment-service
-        boolean invoicesGenerated = false;
+        // 2. Asynchronously publish PriceLockedEvent to Kafka topic bulk-basket.price-locked
         try {
-            log.info("Triggering invoice generation in fulfillment-payment-service via Feign for windowId={}", windowId);
-            fulfillmentClient.generateInvoices(windowId);
-            invoicesGenerated = true;
-            log.info("Successfully generated invoices in fulfillment-payment-service via Feign for windowId={}", windowId);
+            PriceLockedEvent event = new PriceLockedEvent(windowId, finalPrice, baselineTotal, LocalDateTime.now());
+            kafkaTemplate.send("bulk-basket.price-locked", String.valueOf(windowId), event);
+            log.info("[KAFKA PRODUCER] Published PriceLockedEvent for windowId={} to topic bulk-basket.price-locked", windowId);
         } catch (Exception e) {
-            log.warn("Could not call fulfillmentClient.generateInvoices for windowId {}: {}. Attempting fallback...", windowId, e.getMessage());
-        }
-
-        if (!invoicesGenerated) {
-            try {
-                org.springframework.web.client.RestClient restClient = org.springframework.web.client.RestClient.create();
-                restClient.post()
-                        .uri("http://fulfillment-payment-service:8084/api/fulfillment/{windowId}/generate-invoices", windowId)
-                        .retrieve()
-                        .toBodilessEntity();
-                log.info("Successfully triggered invoice generation via direct RestClient for windowId={}", windowId);
-            } catch (Exception e2) {
-                log.error("Direct RestClient fallback to fulfillment-payment-service failed for windowId {}: {}", windowId, e2.getMessage());
-            }
+            log.error("[KAFKA PRODUCER] Failed to publish PriceLockedEvent for windowId={}: {}", windowId, e.getMessage());
         }
     }
 
