@@ -1,0 +1,439 @@
+# ==============================================================================
+# Identity Service
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: bulk-basket
+  labels:
+    app: identity-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: identity-service
+  template:
+    metadata:
+      labels:
+        app: identity-service
+        app.kubernetes.io/part-of: bulk-basket
+    spec:
+      containers:
+        - name: identity-service
+          image: bulk_basket-identity-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+              name: http
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_PORT
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_PASSWORD
+            - name: EUREKA_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_HOST
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: JWT_SECRET
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 35
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: bulk-basket
+  labels:
+    app: identity-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  type: ClusterIP
+  selector:
+    app: identity-service
+  ports:
+    - port: 8081
+      targetPort: 8081
+      name: http
+
+---
+# ==============================================================================
+# Order Service
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: bulk-basket
+  labels:
+    app: order-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+        app.kubernetes.io/part-of: bulk-basket
+    spec:
+      containers:
+        - name: order-service
+          image: bulk_basket-order-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+              name: http
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_PORT
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_PASSWORD
+            - name: EUREKA_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_HOST
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 35
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: bulk-basket
+  labels:
+    app: order-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  type: ClusterIP
+  selector:
+    app: order-service
+  ports:
+    - port: 8082
+      targetPort: 8082
+      name: http
+
+---
+# ==============================================================================
+# Negotiation Service
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: negotiation-service
+  namespace: bulk-basket
+  labels:
+    app: negotiation-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: negotiation-service
+  template:
+    metadata:
+      labels:
+        app: negotiation-service
+        app.kubernetes.io/part-of: bulk-basket
+    spec:
+      containers:
+        - name: negotiation-service
+          image: bulk_basket-negotiation-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8083
+              name: http
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_PORT
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_PASSWORD
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: REDIS_PORT
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: EUREKA_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_HOST
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8083
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8083
+            initialDelaySeconds: 35
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: negotiation-service
+  namespace: bulk-basket
+  labels:
+    app: negotiation-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  type: ClusterIP
+  selector:
+    app: negotiation-service
+  ports:
+    - port: 8083
+      targetPort: 8083
+      name: http
+
+---
+# ==============================================================================
+# Fulfillment & Payment Service
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fulfillment-payment-service
+  namespace: bulk-basket
+  labels:
+    app: fulfillment-payment-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fulfillment-payment-service
+  template:
+    metadata:
+      labels:
+        app: fulfillment-payment-service
+        app.kubernetes.io/part-of: bulk-basket
+    spec:
+      containers:
+        - name: fulfillment-payment-service
+          image: bulk_basket-fulfillment-payment-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8084
+              name: http
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: DB_PORT
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bulk-basket-secrets
+                  key: POSTGRES_PASSWORD
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: EUREKA_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_HOST
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              valueFrom:
+                configMapKeyRef:
+                  name: bulk-basket-config
+                  key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+            - name: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 35
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fulfillment-payment-service
+  namespace: bulk-basket
+  labels:
+    app: fulfillment-payment-service
+    app.kubernetes.io/part-of: bulk-basket
+spec:
+  type: ClusterIP
+  selector:
+    app: fulfillment-payment-service
+  ports:
+    - port: 8084
+      targetPort: 8084
+      name: http
