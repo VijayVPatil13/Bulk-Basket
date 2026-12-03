@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: identity-service
-          image: bulk_basket-identity-service:latest
+          image: bulk-basket-identity-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
@@ -131,7 +131,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: bulk_basket-order-service:latest
+          image: bulk-basket-order-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8082
@@ -235,7 +235,7 @@ spec:
     spec:
       containers:
         - name: negotiation-service
-          image: bulk_basket-negotiation-service:latest
+          image: bulk-basket-negotiation-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8083
@@ -354,7 +354,7 @@ spec:
     spec:
       containers:
         - name: fulfillment-payment-service
-          image: bulk_basket-fulfillment-payment-service:latest
+          image: bulk-basket-fulfillment-payment-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8084

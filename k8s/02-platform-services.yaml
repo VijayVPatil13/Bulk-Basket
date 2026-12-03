@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: discovery-service
-          image: bulk_basket-discovery-service:latest
+          image: bulk-basket-discovery-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8761
@@ -97,7 +97,7 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: bulk_basket-api-gateway:latest
+          image: bulk-basket-api-gateway:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

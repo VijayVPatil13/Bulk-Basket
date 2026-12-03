@@ -84,13 +84,13 @@ if ($minikubeStatus -ne "Running") {
 Write-Step "3. Loading Local Images into Minikube"
 
 $appImages = @(
-    "bulk_basket-discovery-service:latest",
-    "bulk_basket-api-gateway:latest",
-    "bulk_basket-identity-service:latest",
-    "bulk_basket-order-service:latest",
-    "bulk_basket-negotiation-service:latest",
-    "bulk_basket-fulfillment-payment-service:latest",
-    "bulk_basket-frontend:latest"
+    "bulk-basket-discovery-service:latest",
+    "bulk-basket-api-gateway:latest",
+    "bulk-basket-identity-service:latest",
+    "bulk-basket-order-service:latest",
+    "bulk-basket-negotiation-service:latest",
+    "bulk-basket-fulfillment-payment-service:latest",
+    "bulk-basket-frontend:latest"
 )
 
 if ($BuildImages) {
